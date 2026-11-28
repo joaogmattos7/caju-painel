@@ -88,6 +88,8 @@ create trigger deliveries_audit before insert or update on public.deliveries
 -- 4) Segurança: só e-mails autorizados leem e editam
 alter table public.clients enable row level security;
 alter table public.deliveries enable row level security;
+-- Visitante sem login (anon) não tem nenhum acesso, nem que uma policy seja criada errada depois.
+revoke all on public.clients, public.deliveries, public.allowed_emails from anon;
 
 drop policy if exists "equipe clients" on public.clients;
 create policy "equipe clients" on public.clients
@@ -156,15 +158,11 @@ alter table public.finance_recurring enable row level security;
 grant select, insert, update, delete on public.finance_entries, public.finance_recurring to authenticated;
 revoke all on public.finance_entries, public.finance_recurring from anon;
 
+-- Policy na seção 10 (só administradores). Não recriar aqui: reabriria o acesso para a equipe.
 drop policy if exists "equipe finance entries" on public.finance_entries;
-create policy "equipe finance entries" on public.finance_entries
-  for all to authenticated
-  using (public.am_i_member()) with check (public.am_i_member());
 
+-- Policy na seção 10 (só administradores). Não recriar aqui: reabriria o acesso para a equipe.
 drop policy if exists "equipe finance recurring" on public.finance_recurring;
-create policy "equipe finance recurring" on public.finance_recurring
-  for all to authenticated
-  using (public.am_i_member()) with check (public.am_i_member());
 
 drop trigger if exists finance_entries_audit on public.finance_entries;
 create trigger finance_entries_audit before insert or update on public.finance_entries
@@ -241,6 +239,11 @@ create table if not exists public.team_checklist (
   updated_by text,
   updated_at timestamptz not null default now()
 );
+-- Checklist semanal: dia fixo (1 = segunda ... 7 = domingo) e semana em que foi marcado.
+alter table public.team_checklist add column if not exists weekday smallint;
+alter table public.team_checklist add column if not exists done_week date;
+alter table public.team_checklist drop constraint if exists team_checklist_weekday_check;
+alter table public.team_checklist add constraint team_checklist_weekday_check check (weekday between 1 and 7);
 
 create table if not exists public.leads (
   id uuid primary key default gen_random_uuid(),
@@ -362,10 +365,8 @@ create unique index if not exists client_contracts_recurring_idx on public.clien
 alter table public.client_contracts enable row level security;
 grant select, insert, update, delete on public.client_contracts to authenticated;
 revoke all on public.client_contracts from anon;
+-- Policy na seção 10 (só administradores). Não recriar aqui: reabriria o acesso para a equipe.
 drop policy if exists "equipe client contracts" on public.client_contracts;
-create policy "equipe client contracts" on public.client_contracts
-  for all to authenticated
-  using (public.am_i_member()) with check (public.am_i_member());
 
 drop trigger if exists client_contracts_audit on public.client_contracts;
 create trigger client_contracts_audit before insert or update on public.client_contracts
@@ -482,4 +483,134 @@ begin
     alter publication supabase_realtime add table public.client_contracts;
   end if;
 end $$;
+notify pgrst, 'reload schema';
+
+-- 9) Aprovação pelo cliente via link (sem login)
+-- O cliente só acessa o post do link, por duas funções; as tabelas continuam fechadas.
+alter table public.content_posts add column if not exists media_url text;
+alter table public.content_posts add column if not exists share_token uuid;
+alter table public.content_posts add column if not exists share_expires_at timestamptz;
+alter table public.content_posts add column if not exists client_feedback text;
+alter table public.content_posts add column if not exists client_decided_at timestamptz;
+create unique index if not exists content_posts_share_token_idx on public.content_posts(share_token) where share_token is not null;
+
+-- Quem responde pelo link não tem e-mail no login: registra como cliente.
+create or replace function public.set_audit()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_by := coalesce(auth.jwt() ->> 'email', 'cliente via link');
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+create or replace function public.get_shared_post(p_token uuid)
+returns table (title text, caption text, format text, status text, client_name text, media_url text, publish_at timestamptz, client_feedback text, client_decided_at timestamptz)
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select p.title, p.caption, p.format, p.status, c.name, p.media_url, p.publish_at, p.client_feedback, p.client_decided_at
+  from public.content_posts p
+  left join public.clients c on c.id = p.client_id
+  where p.share_token = p_token and p.share_expires_at > now();
+$$;
+
+create or replace function public.respond_shared_post(p_token uuid, p_approve boolean, p_feedback text default null)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_feedback text := nullif(left(btrim(coalesce(p_feedback, '')), 2000), '');
+  v_status text;
+begin
+  if not p_approve and v_feedback is null then
+    raise exception 'Descreva os ajustes que você quer.';
+  end if;
+  update public.content_posts set
+    status = case when p_approve then 'approved' else 'production' end,
+    client_feedback = v_feedback,
+    client_decided_at = now()
+  where share_token = p_token and share_expires_at > now() and status = 'review'
+  returning status into v_status;
+  if v_status is null then
+    raise exception 'Link inválido, expirado ou este conteúdo não está aguardando aprovação.';
+  end if;
+  return v_status;
+end;
+$$;
+
+revoke all on function public.get_shared_post(uuid) from public;
+revoke all on function public.respond_shared_post(uuid, boolean, text) from public;
+grant execute on function public.get_shared_post(uuid) to anon, authenticated;
+grant execute on function public.respond_shared_post(uuid, boolean, text) to anon, authenticated;
+notify pgrst, 'reload schema';
+
+-- 10) Papéis: financeiro e contratos só para administradores
+-- Quem já está em allowed_emails vira 'equipe'. ANTES DE RODAR: troque o e-mail
+-- do update abaixo pelo de quem deve ver o financeiro (repita para cada admin).
+alter table public.allowed_emails add column if not exists role text not null default 'equipe'
+  check (role in ('admin','equipe'));
+update public.allowed_emails set role = 'admin' where lower(email) = lower('pessoa1@exemplo.com');
+
+create or replace function public.am_i_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.allowed_emails
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')) and role = 'admin'
+  );
+$$;
+revoke all on function public.am_i_admin() from public;
+grant execute on function public.am_i_admin() to authenticated;
+
+drop policy if exists "equipe finance entries" on public.finance_entries;
+drop policy if exists "admin finance entries" on public.finance_entries;
+create policy "admin finance entries" on public.finance_entries
+  for all to authenticated
+  using (public.am_i_admin()) with check (public.am_i_admin());
+
+drop policy if exists "equipe finance recurring" on public.finance_recurring;
+drop policy if exists "admin finance recurring" on public.finance_recurring;
+create policy "admin finance recurring" on public.finance_recurring
+  for all to authenticated
+  using (public.am_i_admin()) with check (public.am_i_admin());
+
+drop policy if exists "equipe client contracts" on public.client_contracts;
+drop policy if exists "admin client contracts" on public.client_contracts;
+create policy "admin client contracts" on public.client_contracts
+  for all to authenticated
+  using (public.am_i_admin()) with check (public.am_i_admin());
+notify pgrst, 'reload schema';
+-- Para promover alguém:  update public.allowed_emails set role = 'admin' where email = 'x@exemplo.com';
+
+-- 11) Assistente: histórico de conversas
+-- Cada pessoa só vê as próprias conversas. Quem grava é a rota /chat do servidor MCP,
+-- usando o token de quem está conversando (nunca a service_role).
+create table if not exists public.conversas (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  titulo text,
+  mensagens jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists conversas_user_idx on public.conversas(user_id, updated_at desc);
+alter table public.conversas enable row level security;
+grant select, insert, update, delete on public.conversas to authenticated;
+revoke all on public.conversas from anon;
+drop policy if exists "dono conversas" on public.conversas;
+create policy "dono conversas" on public.conversas
+  for all to authenticated
+  using (user_id = auth.uid() and public.am_i_member())
+  with check (user_id = auth.uid() and public.am_i_member());
 notify pgrst, 'reload schema';

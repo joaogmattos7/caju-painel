@@ -7,13 +7,17 @@ desktop.ini
 .vscode/
 .idea/
 
-# Segredos e configuracao local (nunca subir)
+# Segredos e configuração local (nunca subir)
 .env
 .env.*
 config.local.js
 *.key
 
-# Exportacoes de dados reais
+# Exportações de dados reais
 *.csv
 *.xlsx
 backup/
+
+# Python
+__pycache__/
+.venv/

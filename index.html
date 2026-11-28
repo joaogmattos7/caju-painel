@@ -7,11 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#F9EFE3;--card:#FFFBF7;--ink:#381F0A;--mute:#806D5E;--line:#E8D8CB;--ac:#861812;--ac-dark:#65110E;--ac-soft:#F3E2D7;--blk:#381F0A;--green:#58765B;--yellow:#94612E;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211711;--card:#30231D;--ink:#F9EFE3;--mute:#BEAA99;--line:#554236;--ac:#A8322A;--ac-dark:#DA8C80;--ac-soft:#4D2B26;--blk:#160D08;--green:#91AA8F;--yellow:#D5AC74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#211711;--card:#30231D;--ink:#F9EFE3;--mute:#BEAA99;--line:#554236;--ac:#A8322A;--ac-dark:#DA8C80;--ac-soft:#4D2B26;--blk:#160D08;--green:#91AA8F;--yellow:#D5AC74;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+main,dialog{zoom:var(--zoom,1)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Poppins",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit}
@@ -296,6 +299,9 @@ h2 small{font-weight:500;color:var(--mute);font-size:11px}
 .lk:hover{text-decoration-color:currentColor;color:var(--ac-dark)}
 #am{min-height:20px;font-size:13px;margin:3px 0 10px}#am.err{color:var(--ac-dark)}#am.ok{color:var(--green)}
 .mode #who{word-break:break-all;margin-bottom:10px}
+/* Modo privacidade: desfoca valores e contatos ao compartilhar a tela com clientes. */
+body.privacy :is(.finance-kpi b,.finance-amount,#financeRecurringSummary,.contract-meta span:not(.contract-status),.cl .ct,.client-contact-details,.lead-row span:nth-child(2),#who){filter:blur(7px);user-select:none}
+body.privacy .finance-month-bars{pointer-events:none}
 .lo{font:700 12px "Poppins",sans-serif;background:none;color:#d1c5b9;border:1px solid #554b42;border-radius:9px;padding:7px 12px;cursor:pointer}
 .lo:hover{border-color:var(--ac);color:#fff}
 @media(max-width:400px){.ac{padding:27px 22px}.flow .card{padding-left:15px;padding-right:10px}.flow .t{letter-spacing:.35px}.calendar-dialog-fields{grid-template-columns:1fr}}
@@ -354,12 +360,18 @@ body{background:#f1f0eb;color:#172c70}
 .content-pill.done{background:#e9f4ed;color:#45704f}
 .content-pill.muted{background:#f1f1f2;color:#767a85}
 .content-actions{display:flex;gap:5px;flex-wrap:wrap}
+.content-feedback{margin:8px 0;padding:8px 10px;border-radius:9px;background:var(--ac-soft);color:var(--ink);font-size:12px;white-space:pre-wrap}
 .content-actions button,.content-icon-btn{border:1px solid #e1e3e9;border-radius:7px;background:#fff;color:#334a8f;padding:6px 8px;font:600 10px "Poppins",sans-serif;cursor:pointer}
 .content-actions button:hover,.content-icon-btn:hover{background:#f1f4fb}
 .dash-lower{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .content-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
 .content-form input,.content-form select,.content-form textarea{width:100%;font-size:12px}
 .content-form textarea{min-height:75px;resize:vertical;grid-column:1/-1}
+.chat-log{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;margin:0 0 14px}
+.chat-msg{max-width:80%;padding:10px 14px;border-radius:12px;white-space:pre-wrap;font-size:13px;line-height:1.5;background:var(--card,#fff);color:var(--ink,#172c70);border:1px solid var(--line,#e7e5e2);align-self:flex-start}
+.chat-msg.user{align-self:flex-end;background:#1b3078;color:#fff;border-color:#1b3078}
+.chat-msg.pending{opacity:.6}.chat-msg.err{background:#fff0ee;color:#a33c32}
+.chat-form{grid-template-columns:1fr auto;align-items:end}.chat-form textarea{grid-column:auto;min-height:52px}
 .content-form .wide{grid-column:1/-1}
 .content-form button{justify-self:start}
 .task-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
@@ -391,6 +403,9 @@ body{background:#f1f0eb;color:#172c70}
 .task-inline-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0 0}
 .task-inline-form>input{flex:1;min-width:130px;border:0!important;background:transparent!important;color:#352321!important;padding:7px 2px!important;font:400 11px "Poppins",sans-serif!important;box-shadow:none!important}
 .task-inline-form>input::placeholder{color:#9a9da6}
+.task-inline-form>input.task-due-input{flex:none;min-width:0;width:auto;color:var(--mute)!important;color-scheme:inherit}
+.task-no-date{border:1px dashed currentColor;border-radius:7px;background:none;color:inherit;font:inherit;padding:3px 7px;cursor:pointer;opacity:.85}
+.task-no-date:hover{opacity:1}
 .task-inline-form>button{flex:none;border:0;border-radius:7px;background:transparent;color:#65708a;padding:6px 9px;font:500 11px "Poppins",sans-serif;cursor:pointer}
 .task-inline-form>button:hover{background:#f2f3f6}
 .task-inline-form>button.task-add-btn{width:28px;height:28px;padding:0;background:#f3f4f6;color:#303c67;font-size:18px;line-height:1}
@@ -470,10 +485,6 @@ body{background:#f1f0eb;color:#172c70}
 @media(max-width:600px){.trend-sources{grid-template-columns:1fr}.trend-query-form{grid-template-columns:1fr}.trend-query-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lead-row{display:grid;grid-template-columns:1.2fr 1fr .8fr 1fr auto;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #efeff0;font-size:11px}
 .lead-row select{max-width:150px;border:1px solid #e3e3e5;border-radius:7px;padding:6px;background:#fff;color:#26365f;font:inherit}
-.feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.feed-tile{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#e4effb,#bdcff1);display:flex;align-items:flex-end;padding:10px;color:#183075}
-.feed-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.feed-tile span{position:relative;z-index:1;background:rgba(255,255,255,.88);border-radius:6px;padding:5px 7px;font-size:10px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dash-upcoming{margin-top:0}
 .mini-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .mini-calendar-head h2{margin:0;color:#1b3078;font-size:14px}
@@ -492,7 +503,7 @@ body{background:#f1f0eb;color:#172c70}
 .mini-calendar-note{margin:8px 0 0;color:#858b99;font-size:10px}
 @media(max-width:980px){.app{grid-template-columns:205px minmax(0,1fr)}aside{padding-left:12px;padding-right:12px}.dash-grid{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(4,minmax(190px,1fr))}}
 @media(max-width:780px){.app{display:block}aside{padding:10px 12px;gap:10px;overflow:hidden}aside nav{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}aside nav::-webkit-scrollbar{display:none}.brand{font-size:21px!important}.app aside .mode{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin:0;padding:0;border:0}.app aside .mode #who{display:none}.dash-head{align-items:flex-start;flex-direction:column}.dash-actions{width:100%}.dash-actions input{flex:1;width:auto}.dash-metrics{gap:8px}.dash-metric{padding:13px}.dash-metric b{font-size:24px}.dash-metric span{font-size:10px}.dash-lower{grid-template-columns:1fr}}
-@media(max-width:560px){main{padding:22px 14px 36px}.dash-metrics{grid-template-columns:1fr}.content-form{grid-template-columns:1fr}.content-form>*{grid-column:1!important}.task-toolbar{align-items:flex-start;flex-direction:column}.task-toolbar input{width:100%}.task-list-panel{padding:13px 12px}.task-list-row{flex-wrap:wrap;gap:4px 8px}.task-list-main{flex:1 1 0}.task-list-row>.task-icon-btn{order:2}.task-list-meta{order:3;flex:1 1 calc(100% - 34px);flex-wrap:wrap;gap:4px;margin-left:26px;font-size:9px}.task-list-meta select{max-width:95px}.task-inline-details{grid-template-columns:1fr}.task-inline-details textarea{grid-column:auto}.task-dialog-fields{grid-template-columns:1fr}.task-dialog-fields .task-dialog-wide{grid-column:auto}.lead-row{grid-template-columns:1fr 1fr}.lead-row>*:nth-child(3){display:none}.month-grid>div{min-height:66px;padding:3px}.month-post{font-size:8px;padding:3px}.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:22px 14px 36px}.dash-metrics{grid-template-columns:1fr}.content-form{grid-template-columns:1fr}.content-form>*{grid-column:1!important}.task-toolbar{align-items:flex-start;flex-direction:column}.task-toolbar input{width:100%}.task-list-panel{padding:13px 12px}.task-list-row{flex-wrap:wrap;gap:4px 8px}.task-list-main{flex:1 1 0}.task-list-row>.task-icon-btn{order:2}.task-list-meta{order:3;flex:1 1 calc(100% - 34px);flex-wrap:wrap;gap:4px;margin-left:26px;font-size:9px}.task-list-meta select{max-width:95px}.task-inline-details{grid-template-columns:1fr}.task-inline-details textarea{grid-column:auto}.task-dialog-fields{grid-template-columns:1fr}.task-dialog-fields .task-dialog-wide{grid-column:auto}.lead-row{grid-template-columns:1fr 1fr}.lead-row>*:nth-child(3){display:none}.month-grid>div{min-height:66px;padding:3px}.month-post{font-size:8px;padding:3px}}
 @media(max-width:780px){.profile-head{flex-direction:column}.profile-actions{justify-content:flex-start}}
 @media(max-width:560px){.clients-form,.client-contact-form,.contract-form{grid-template-columns:1fr}.clients-form>*,.client-contact-form>*,.contract-form>*{grid-column:1!important}.client-profile-tabs button{padding:9px 10px}}
 @media(max-width:780px){aside nav .lbl{flex:0 0 auto;margin:0 4px 0 10px;align-self:center;font-size:8px;white-space:nowrap}}
@@ -583,7 +594,6 @@ h1,.dash-head h1{color:var(--ink)}
 .trend-query-actions button.secondary{background:var(--ac-soft);color:var(--ac-dark)}
 .trend-query-actions button.secondary:hover{background:#EBD3C5}
 .lead-row select{border-color:var(--line);background:var(--card);color:var(--ink)}
-.feed-tile{background:linear-gradient(135deg,#F3E2D7,#D9A483);color:var(--ac-dark)}
 .mini-calendar>span,.mini-calendar>div{color:var(--ink)}
 .mini-calendar .weekday,.mini-calendar .outside{color:#AA9A8B}
 .mini-calendar .has-tasks:not(.today):after{background:var(--ac)}
@@ -601,7 +611,47 @@ h1,.dash-head h1{color:var(--ink)}
  aside .brand img{width:44px}
  aside nav button.on:before{display:none}
 }
-@media(prefers-color-scheme:dark){
+/* Checklist semanal (segunda a domingo) */
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}
+.week-col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;min-width:0}
+.week-col.today{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.week-col-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:6px}
+.week-col-head b{font-size:13px;color:var(--ink)}
+.week-col-head small{font-size:10px;color:var(--mute)}
+.week-col.today .week-col-head b{color:var(--ac-dark)}
+.week-col .check-row{gap:7px;padding:8px 0;align-items:flex-start}
+.week-col .check-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.week-col .check-row input{flex:none;margin-top:1px}
+.week-del{border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px;padding:0 2px;opacity:.6}
+.week-del:hover{opacity:1;color:var(--ac-dark)}
+.week-add{width:100%;margin-top:6px;border:1px dashed var(--line);border-radius:9px;background:none;color:var(--mute);font:600 11px "Poppins",sans-serif;padding:6px;cursor:pointer}
+.week-add:hover{color:var(--ink);border-color:var(--mute)}
+.week-count{font-size:10px;color:var(--mute)}
+.week-unassigned{margin-bottom:12px}
+.week-unassigned select{font:500 11px "Poppins",sans-serif;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:3px 5px}
+@media(max-width:1100px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.week-grid{grid-template-columns:1fr}}
+.settings-form{display:grid;gap:16px;max-width:520px}
+.settings-form label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.settings-form input,.settings-form select{padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:500 15px "Poppins",sans-serif}
+.settings-form small{font-weight:400}
+.settings-msg{min-height:20px;margin:0;font-size:13px}
+.settings-msg.ok{color:var(--green)}.settings-msg.err{color:var(--ac-dark)}
+/* Tema escuro: segue o sistema, a menos que a pessoa escolha claro ou escuro em Personalizar. */
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]){
+ aside{color:#F9EFE3}
+ aside nav button:hover,aside nav button.on,.lo{color:#F9EFE3}
+ .dash-btn,.trend-source>a,.trend-query-actions button{color:#F9EFE3}
+ .dash-btn.light{color:#F3B1A5}
+ .dash-metric.primary{color:#F9EFE3}
+ .dash-panel h2 button,.mini-calendar-head a,.month-toolbar button,.marketing-date-create,.mini-calendar-head button,.content-actions button,.content-icon-btn,.task-list-title:hover,.task-icon-btn:hover{color:#F3B1A5}
+ .month-grid .weekday{background:#3D2B23;color:#F3E2D7}
+ .month-grid .outside{background:#261B15;color:#A58F7E}
+ .mini-calendar .today{color:#F9EFE3}
+ .pipeline-col{background:#382921}
+ .task-toolbar input,.task-list-meta select{color-scheme:dark}
+}}
+html[data-theme="dark"]{
  aside{color:#F9EFE3}
  aside nav button:hover,aside nav button.on,.lo{color:#F9EFE3}
  .dash-btn,.trend-source>a,.trend-query-actions button{color:#F9EFE3}
@@ -619,7 +669,7 @@ h1,.dash-head h1{color:var(--ink)}
 <body>
 <div class="auth" id="auth">
  <form class="ac" id="aform">
-  <picture class="brand"><source media="(prefers-color-scheme: dark)" srcset="assets/caju-logo-cream.png"><img src="assets/caju-logo-red.png" alt="Caju — Agência de Marketing"></picture>
+  <picture class="brand"><source id="logoDark" media="(prefers-color-scheme: dark)" srcset="assets/caju-logo-cream.png"><img src="assets/caju-logo-red.png" alt="Caju — Agência de Marketing"></picture>
   <h1 id="at">Entrar</h1>
   <input id="ae" type="email" placeholder="E-mail" autocomplete="username">
   <label class="remember" id="rememberRow" for="rememberEmail"><input id="rememberEmail" type="checkbox">Lembrar-me</label>
@@ -639,20 +689,20 @@ h1,.dash-head h1{color:var(--ink)}
   <button data-v="tasks"><i>☷</i>Tarefas e anotações</button>
   <button data-v="checklist"><i>☑</i>Checklist</button>
   <button data-v="schedule"><i>◷</i>Cronograma</button>
+  <button data-v="assistant"><i>✦</i>Assistente</button>
   <div class="lbl">Conteúdo</div>
   <button data-v="trends"><i>↗</i>Tendências</button>
   <button data-v="ideas"><i>✧</i>Banco de pautas</button>
   <button data-v="production"><i>▤</i>Produção</button>
-  <button data-v="approvals"><i>◉</i>Aprovação</button>
-  <button data-v="feed"><i>▦</i>Prévia do feed</button>
   <div class="lbl">Relacionamento</div>
   <button data-v="clients"><i>♧</i>Clientes</button>
   <button data-v="leads"><i>♧</i>Captação</button>
   <button data-v="birthdays"><i>♡</i>Aniversariantes</button>
   <div class="lbl">Gestão</div>
   <button data-v="finance"><i>¤</i>Financeiro</button>
+  <button data-v="settings"><i>⚙</i>Personalizar</button>
  </nav>
- <div class="mode"><span id="nc" hidden></span><div id="who"></div><button class="lo" id="lo">Sair</button></div>
+ <div class="mode"><span id="nc" hidden></span><div id="who"></div><button class="lo" id="privacyToggle" aria-pressed="false" title="Desfoca valores e contatos para compartilhar a tela">Ocultar dados</button> <button class="lo" id="lo">Sair</button></div>
 </aside>
 <main>
  <section class="view on" id="v-home">
@@ -660,23 +710,22 @@ h1,.dash-head h1{color:var(--ink)}
   <div class="dash-head"><div><h1><span id="hi">Olá</span>, <span id="displayName">equipe</span>.</h1><p class="sub" id="dashSub">Seu conteúdo e suas tarefas em um só lugar.</p></div><div class="dash-actions"><input id="contentSearch" type="search" placeholder="Buscar pautas e tarefas"><button class="dash-btn" data-action="new-content">＋ Novo conteúdo</button></div></div>
   <p class="content-message" id="contentMessage" aria-live="polite" hidden></p>
   <div class="dash-metrics"><div class="dash-metric primary"><span>Em produção</span><b id="metricProduction">0</b><small>Conteúdos em andamento</small></div><div class="dash-metric blue"><span>Aguardando aprovação</span><b id="metricReview">0</b><small>Precisam da sua atenção</small></div><div class="dash-metric"><span>Programados</span><b id="metricScheduled">0</b><small>Publicação manual no Instagram</small></div></div>
-  <div class="dash-grid"><section class="dash-panel"><h2>Tarefas e anotações de hoje <button data-action="open-view" data-view="tasks">Ver todas →</button></h2><div class="content-list" id="homeTasks"></div></section><section class="dash-panel"><div class="mini-calendar-head"><h2>Calendário</h2><div><button data-action="home-calendar-prev" aria-label="Mês anterior">←</button><button data-action="home-calendar-next" aria-label="Próximo mês">→</button><a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer">Google Agenda ↗</a></div></div><div class="mini-calendar" id="homeMiniCalendar"></div><p class="mini-calendar-note">Os pontos indicam dias com tarefas da equipe.</p></section></div>
+  <div class="dash-grid"><section class="dash-panel"><h2>Tarefas em aberto <button data-action="open-view" data-view="tasks">Ver todas →</button></h2><div class="content-list" id="homeTasks"></div></section><section class="dash-panel"><div class="mini-calendar-head"><h2>Calendário</h2><div><button data-action="home-calendar-prev" aria-label="Mês anterior">←</button><button data-action="home-calendar-next" aria-label="Próximo mês">→</button><a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer">Google Agenda ↗</a></div></div><div class="mini-calendar" id="homeMiniCalendar"></div><p class="mini-calendar-note">Os pontos indicam dias com tarefas da equipe.</p></section></div>
   <section class="dash-panel dash-upcoming"><h2>Próximos conteúdos <button data-action="open-view" data-view="schedule">Abrir cronograma →</button></h2><div class="content-list" id="homeSchedule"></div></section>
   <div class="legacy-home" hidden><span id="sub"></span><span id="hp"></span><span id="hpc"></span><span id="fc"></span><span id="fr"></span><span id="fd"></span><div id="next"></div><div id="late"></div><input id="agendaOwner"><button id="connectGoogle"></button><button id="disconnectGoogle"></button><span id="agendaGoogleStatus"></span><span id="agendaMonth"></span><div id="agendaGrid"></div></div>
  </section>
  <section class="view" id="v-tasks"><div class="crumb">Geral / <b>Tarefas e anotações</b></div><div class="dash-head"><div><h1>Tarefas e anotações.</h1><p class="sub">Tudo que a equipe precisa fazer, concluir ou guardar como ideia.</p></div></div><p class="content-message" id="tasksMessage" hidden></p><div class="task-toolbar"><p id="taskSummary">0 para fazer · 0 feitas</p><input id="taskSearch" type="search" placeholder="Buscar tarefas, ideias..." aria-label="Buscar tarefas e ideias"></div><div class="task-sections" id="taskBoard"></div></section>
- <section class="view" id="v-checklist"><div class="crumb">Geral / <b>Checklist</b></div><div class="dash-head"><div><h1>Checklist da equipe</h1><p class="sub">Acompanhe itens recorrentes e marque o que já foi feito.</p></div></div><p class="content-message" id="checklistMessage" hidden></p><form class="content-form" id="checklistForm"><input class="wide" id="checklistTitle" placeholder="Novo item do checklist" maxlength="160" required><button class="dash-btn" type="submit">Adicionar item</button><button class="dash-btn light" type="button" data-action="reset-checklist">Desmarcar todos</button></form><div class="dash-panel"><div id="checklistList" class="content-list"></div></div></section>
+ <section class="view" id="v-checklist"><div class="crumb">Geral / <b>Checklist</b></div><div class="dash-head"><div><h1>Checklist da semana</h1><p class="sub">Tarefas fixas de segunda a domingo. As marcações zeram sozinhas toda segunda-feira.</p></div></div><p class="content-message" id="checklistMessage" hidden></p><form class="content-form" id="checklistForm"><input class="wide" id="checklistTitle" placeholder="Nova tarefa fixa" maxlength="160" required><select id="checklistDay" aria-label="Dia da semana"><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option><option value="7">Domingo</option></select><button class="dash-btn" type="submit">Adicionar</button><button class="dash-btn light" type="button" data-action="reset-checklist">Desmarcar semana</button></form><div id="checklistList"></div></section>
  <section class="view" id="v-schedule"><div class="crumb">Geral / <b>Cronograma</b></div><div class="dash-head"><div><h1>Cronograma</h1><p class="sub">Planeje as publicações e aproveite datas sazonais para criar conteúdo.</p></div><button class="dash-btn" data-action="new-content">＋ Novo conteúdo</button></div><p class="content-message" id="scheduleMessage" hidden></p><div class="dash-panel"><div class="month-toolbar"><h2 id="contentMonthTitle">Cronograma</h2><div class="acts"><button data-action="month-prev" aria-label="Mês anterior">←</button><button data-action="month-today">Hoje</button><button data-action="month-next" aria-label="Próximo mês">→</button></div></div><div class="month-grid" id="contentMonthGrid"></div><div class="calendar-legend"><span><i></i>Conteúdos com data</span><span><i class="special"></i>Datas importantes</span></div><section class="marketing-dates" aria-labelledby="marketingDatesTitle"><div class="marketing-dates-head"><div><h2 id="marketingDatesTitle">Datas importantes do mês</h2><p>Datas brasileiras e internacionais para inspirar o planejamento de conteúdo.</p></div></div><div class="marketing-date-list" id="marketingDateList"></div></section></div></section>
+ <section class="view" id="v-assistant"><div class="crumb">Geral / <b>Assistente</b></div><div class="dash-head"><div><h1>Assistente.</h1><p class="sub">Pergunte sobre clientes, conteúdos, tarefas e leads. Ele só vê o que o seu login vê.</p></div><button class="dash-btn light" type="button" id="chatNew">Nova conversa</button></div><div class="chat-log" id="chatLog" aria-live="polite"></div><form class="content-form chat-form" id="chatForm"><textarea id="chatInput" placeholder="Ex.: quais posts estão aguardando aprovação do cliente?" maxlength="4000" aria-label="Mensagem para o assistente" required></textarea><button class="dash-btn" type="submit">Enviar</button></form></section>
  <section class="view" id="v-trends"><div class="crumb">Conteúdo / <b>Tendências</b></div><div class="dash-head"><div><h1>Tendências.</h1><p class="sub">Pesquise assuntos em alta no Brasil e no mundo para inspirar suas pautas.</p></div></div><p class="content-message" id="trendsMessage" hidden></p><div class="trend-sources"><article class="trend-source"><div class="trend-source-top"><span class="trend-source-icon" aria-hidden="true">🇧🇷</span><div><h2>Tendências no Brasil</h2><p>Veja as buscas em alta no país, com atualização do Google Trends.</p></div></div><a href="https://trends.google.com/trending?geo=BR" target="_blank" rel="noopener noreferrer">Ver tendências do Brasil ↗</a></article><article class="trend-source"><div class="trend-source-top"><span class="trend-source-icon" aria-hidden="true">🌎</span><div><h2>Explorar tendências globais</h2><p>Compare assuntos e selecione “Em todo o mundo” como região no Google Trends.</p></div></div><a href="https://trends.google.com/trends/explore?date=now%207-d" target="_blank" rel="noopener noreferrer">Explorar no mundo ↗</a></article></div><section class="trend-panel"><h2>Pesquisar um assunto</h2><p>Compare o interesse de um tema no Brasil ou mundialmente.</p><form class="trend-query-form" id="trendSearchForm"><input id="trendQuery" placeholder="Ex.: inteligência artificial, moda, futebol..." maxlength="100" required><div class="trend-query-actions"><button type="submit" data-region="BR">Buscar no Brasil ↗</button><button type="submit" class="secondary" data-region="global">Buscar no mundo ↗</button><button type="button" class="secondary" data-action="trend-create-idea">＋ Criar pauta</button></div></form><p class="trend-query-note">Os resultados ao vivo são fornecidos pelo Google Trends e abrem em outra aba. O painel não coleta nem apresenta uma lista própria de assuntos em tempo real.</p></section></section>
- <section class="view" id="v-ideas"><div class="crumb">Conteúdo / <b>Banco de pautas</b></div><div class="dash-head"><div><h1>Banco de pautas</h1><p class="sub">Capture ideias e transforme-as em conteúdo pronto para o calendário.</p></div></div><p class="content-message" id="ideasMessage" hidden></p><form class="content-form" id="contentForm"><input id="postTitle" placeholder="Título ou ideia" maxlength="160" required><select id="postFormat"><option>Post</option><option>Carrossel</option><option>Reels</option><option>Stories</option></select><select id="postClient"><option value="">Conteúdo da Caju</option></select><input id="postDate" type="datetime-local" aria-label="Data de publicação (opcional)"><input id="postCover" type="url" placeholder="Link da imagem de capa (opcional)"><textarea id="postCaption" class="wide" placeholder="Legenda ou briefing"></textarea><button class="dash-btn" type="submit">Salvar pauta</button></form><div class="content-section-title"><h2>Ideias e pautas</h2><select class="content-filter" id="postFilter"><option value="">Todas</option><option value="idea">Ideias</option><option value="production">Em produção</option><option value="review">Aprovação</option><option value="approved">Aprovadas</option><option value="scheduled">Programadas</option><option value="published">Publicadas</option></select></div><div class="content-cards" id="ideaList"></div></section>
+ <section class="view" id="v-ideas"><div class="crumb">Conteúdo / <b>Banco de pautas</b></div><div class="dash-head"><div><h1>Banco de pautas</h1><p class="sub">Capture ideias e transforme-as em conteúdo pronto para o calendário.</p></div></div><p class="content-message" id="ideasMessage" hidden></p><form class="content-form" id="contentForm"><input id="postTitle" placeholder="Título ou ideia" maxlength="160" required><select id="postFormat"><option>Post</option><option>Carrossel</option><option>Reels</option><option>Stories</option></select><select id="postClient"><option value="">Conteúdo da Caju</option></select><input id="postDate" type="datetime-local" aria-label="Data de publicação (opcional)"><textarea id="postCaption" class="wide" placeholder="Legenda ou briefing"></textarea><button class="dash-btn" type="submit">Salvar pauta</button></form><div class="content-section-title"><h2>Ideias e pautas</h2><select class="content-filter" id="postFilter"><option value="">Todas</option><option value="idea">Ideias</option><option value="production">Em produção</option><option value="review">Aprovação</option><option value="approved">Aprovadas</option><option value="scheduled">Programadas</option><option value="published">Publicadas</option></select></div><div class="content-cards" id="ideaList"></div></section>
  <section class="view" id="v-production"><div class="crumb">Conteúdo / <b>Produção</b></div><div class="dash-head"><div><h1>Produção</h1><p class="sub">Acompanhe cada conteúdo desde a pauta até a publicação.</p></div><button class="dash-btn" data-action="new-content">＋ Novo conteúdo</button></div><p class="content-message" id="productionMessage" hidden></p><div class="pipeline" id="productionBoard"></div></section>
- <section class="view" id="v-approvals"><div class="crumb">Conteúdo / <b>Aprovação</b></div><div class="dash-head"><div><h1>Aprovações</h1><p class="sub">Revise conteúdos e aprove ou devolva para produção.</p></div></div><p class="content-message" id="approvalsMessage" hidden></p><div class="content-cards" id="approvalList"></div></section>
- <section class="view" id="v-feed"><div class="crumb">Conteúdo / <b>Prévia do feed</b></div><div class="dash-head"><div><h1>Prévia do feed</h1><p class="sub">Visualize a ordem dos conteúdos programados com as capas cadastradas.</p></div></div><p class="content-message" id="feedMessage" hidden></p><div class="dash-panel"><div class="feed-grid" id="feedGrid"></div></div></section>
  <section class="view" id="v-leads"><div class="crumb">Relacionamento / <b>Captação</b></div><div class="dash-head"><div><h1>Captação</h1><p class="sub">Registre contatos interessados e acompanhe o próximo passo.</p></div></div><p class="content-message" id="leadsMessage" hidden></p><form class="content-form" id="leadForm"><input id="leadName" placeholder="Nome ou empresa" maxlength="120" required><input id="leadContact" placeholder="E-mail ou telefone" maxlength="160"><input id="leadSource" placeholder="Origem do contato" maxlength="100"><input id="leadNext" placeholder="Próximo passo" maxlength="180"><button class="dash-btn" type="submit">Adicionar contato</button></form><div class="content-list" id="leadList"></div></section>
  <section class="view" id="v-birthdays"><div class="crumb">Relacionamento / <b>Aniversariantes</b></div><div class="dash-head"><div><h1>Aniversariantes</h1><p class="sub">Guarde as datas importantes de clientes e da equipe.</p></div></div><p class="content-message" id="birthdaysMessage" hidden></p><form class="content-form" id="birthdayForm"><input id="birthdayName" placeholder="Nome" maxlength="120" required><input id="birthdayDate" type="date" required aria-label="Data de aniversário"><select id="birthdayType"><option>Cliente</option><option>Equipe</option><option>Parceiro</option></select><button class="dash-btn" type="submit">Adicionar aniversário</button></form><div class="content-cards" id="birthdayList"></div></section>
  <section class="view" id="v-clients">
   <div class="crumb">Relacionamento / <b>Clientes</b></div>
-  <div class="dash-head"><div><h1>Clientes</h1><p class="sub">Contatos, contratos, arquivos e entregas em um só lugar.</p></div></div>
+  <div class="dash-head"><div><h1>Clientes</h1><p class="sub">Contatos, contratos, arquivos e entregas em um só lugar.</p></div><div class="dash-actions"><button class="btn ghost" data-a="export-clients">Exportar planilha</button></div></div>
   <p class="content-message" id="clientsMessage" aria-live="polite" hidden></p>
   <form class="clients-form" id="clientCreateForm">
    <input id="cn" placeholder="Nome do cliente ou empresa" maxlength="120" required>
@@ -762,7 +811,7 @@ h1,.dash-head h1{color:var(--ink)}
    <div class="crumb">Geral / <b>Financeiro</b></div>
    <div class="finance-heading"><div><h1>Financeiro</h1><p class="sub">Acompanhe recebimentos, despesas e previsões da Caju.</p></div><div class="finance-month"><button class="btn ghost" data-a="finance-prev" aria-label="Mês anterior">←</button><input id="financeMonth" type="month" aria-label="Mês do financeiro"><button class="btn ghost" data-a="finance-next" aria-label="Próximo mês">→</button></div></div>
    <p class="finance-message" id="financeMessage" aria-live="polite" hidden></p>
-   <div class="finance-actions"><button class="btn or" data-a="finance-add">+ Novo lançamento</button><button class="btn ghost" data-a="finance-add-recurring">+ Receita/despesa recorrente</button></div>
+   <div class="finance-actions"><button class="btn or" data-a="finance-add">+ Novo lançamento</button><button class="btn ghost" data-a="finance-add-recurring">+ Receita/despesa recorrente</button><button class="btn ghost" data-a="export-finance">Exportar mês (planilha)</button></div>
    <div class="finance-kpis">
     <div class="card finance-kpi"><span>Recebido no mês</span><b id="financeReceived">R$ 0,00</b></div>
     <div class="card finance-kpi"><span>A receber até o fim do mês</span><b id="financeReceivable">R$ 0,00</b></div>
@@ -778,6 +827,15 @@ h1,.dash-head h1{color:var(--ink)}
    <div class="card finance-table-card"><h2>Lançamentos <small id="financeEntryCount">0 itens</small></h2><div id="financeEntryList"></div></div>
    <div class="card finance-table-card"><h2>Recorrências <small id="financeRecurringSummary">projeções mensais; gere o lançamento para acompanhar cada cobrança</small></h2><div id="financeRecurringList"></div></div>
   </section>
+ <section class="view" id="v-settings"><div class="crumb">Gestão / <b>Personalizar</b></div><div class="dash-head"><div><h1>Personalizar.</h1><p class="sub">Ajuste o painel do seu jeito. Fica salvo na sua conta e vale em qualquer aparelho.</p></div></div>
+  <form class="card settings-form" id="settingsForm">
+   <label>Nome na página inicial<input id="setName" maxlength="40" autocomplete="nickname" placeholder="Ex.: Carol"><small>Aparece em “Bom dia, …”. Deixe vazio para usar o do e-mail.</small></label>
+   <label>Tema<select id="setTheme"><option value="">Automático (igual ao sistema)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+   <label>Tamanho da letra<select id="setFont"><option value="0.9">Pequena</option><option value="1">Normal</option><option value="1.1">Grande</option><option value="1.25">Extra grande</option></select></label>
+   <div><button class="btn or" type="submit">Salvar</button></div>
+   <p class="settings-msg" id="settingsMsg" role="status"></p>
+  </form>
+ </section>
 </main>
 </div>
 <dialog class="drive-dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
@@ -860,6 +918,7 @@ h1,.dash-head h1{color:var(--ink)}
 const SUPABASE_URL="COLE_AQUI_A_URL_DO_PROJETO";
 const GOOGLE_CLIENT_ID="COLE_AQUI_O_CLIENT_ID_DO_GOOGLE";
 const SUPABASE_ANON_KEY="COLE_AQUI_A_CHAVE_ANON";
+const ASSISTENTE_URL="COLE_AQUI_A_URL_DO_MCP"; // ex.: https://caju-painel.fastmcp.app (sem /mcp)
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -874,7 +933,7 @@ const configured=!SUPABASE_URL.startsWith("COLE");
 let sb=null,me=null,D={clients:[],deliveries:[],contracts:[],financeEntries:[],financeRecurring:[]},CONTENT={posts:[],tasks:[],checklist:[],leads:[],birthdays:[]},contentError="",contentNotice="",contentNoticeState="",contentSearch="",contentMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),homeCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),view="home",filter="",armed="",financeMonth=dkey(new Date(new Date().getFullYear(),new Date().getMonth(),1)).slice(0,7),financeError="",financeNotice="",contractError="",profileTab="publications",mode="in",recovering=false,ch=null,tm=null,started=false,driveClientId="",profileClientId="",calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),agendaMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),googleAccessToken="",googleTokenExpiry=0,googleEvents=[],googleEventMonth="",googleAgendaLoading=false,googleAgendaRequest=0,googleTokenClient=null,trendRegion="global";
 
 /* ---------- AUTENTICAÇÃO ---------- */
-const ERR=[["Invalid login","E-mail ou senha incorretos."],["Email not confirmed","Confirme seu e-mail antes de entrar. Procure a mensagem na caixa de entrada."],["already registered","Este e-mail já tem conta. Use Entrar."],["rate limit","Muitas tentativas. Aguarde alguns minutos."],["Password should","A senha precisa ter ao menos 6 caracteres."],["valid email","Digite um e-mail válido."]];
+const ERR=[["Invalid login","E-mail ou senha incorretos."],["Email not confirmed","Confirme seu e-mail antes de entrar. Procure a mensagem na caixa de entrada."],["already registered","Este e-mail já tem conta. Use Entrar."],["rate limit","Muitas tentativas. Aguarde alguns minutos."],["Password should","A senha precisa ter ao menos 8 caracteres."],["valid email","Digite um e-mail válido."]];
 const tr=m=>{const f=ERR.find(x=>(m||"").toLowerCase().includes(x[0].toLowerCase()));return f?f[1]:(m||"Algo deu errado.")};
 const rememberedEmailKey="caju:remembered-email";
 function storeRememberedEmail(email,remember){
@@ -891,7 +950,7 @@ function drawAuth(msg,err){
   $("at").textContent=T[mode][0];$("ago").textContent=T[mode][1];
   $("ae").hidden=mode==="new"||mode==="denied";$("ap").hidden=mode==="reset"||mode==="denied";
   $("rememberRow").hidden=mode!=="in";
-  $("ap").placeholder=mode==="new"?"Nova senha (mínimo 6 caracteres)":"Senha";
+  $("ap").placeholder=mode==="new"?"Nova senha (mínimo 8 caracteres)":"Senha";
   $("ap").autocomplete=mode==="in"?"current-password":"new-password";
   $("asw").hidden=mode==="denied"||mode==="new";
   $("asw").textContent=mode==="in"?"Não tem conta? Criar conta":"Já tem conta? Entrar";
@@ -907,14 +966,14 @@ async function submit(ev){
   try{
     if(mode==="in"){const{error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error}
     else if(mode==="up"){
-      if(pw.length<6)throw new Error("Password should be at least 6");
+      if(pw.length<8)throw new Error("Password should be at least 8");
       const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin}});if(error)throw error;
       if(!data.session){mode="in";drawAuth("Conta criada! Enviamos um e-mail de confirmação. Confirme e depois entre aqui.")}
     }else if(mode==="reset"){
       const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;
       drawAuth("Se este e-mail tiver conta, enviamos um link para criar uma nova senha.")
     }else if(mode==="new"){
-      if(pw.length<6)throw new Error("Password should be at least 6");
+      if(pw.length<8)throw new Error("Password should be at least 8");
       const{error}=await sb.auth.updateUser({password:pw});if(error)throw error;
       recovering=false;const{data}=await sb.auth.getSession();if(data.session){me=data.session.user;start()}
     }
@@ -927,10 +986,89 @@ $("asw").onclick=()=>{mode=mode==="in"?"up":"in";drawAuth("")};
 $("afg").onclick=()=>{mode="reset";drawAuth("")};
 $("lo").onclick=()=>sb.auth.signOut();
 
+// Assistente: a conversa fica no Supabase (tabela conversas); quem responde é a rota /chat do servidor MCP.
+if(ASSISTENTE_URL.startsWith("COLE_AQUI"))document.querySelector('[data-v="assistant"]').hidden=true;
+let chatId=null,chatUser=null;
+function chatBubble(cls,text){$("chatLog").insertAdjacentHTML("beforeend",`<div class="chat-msg ${cls}">${esc(text)}</div>`);$("chatLog").scrollTop=$("chatLog").scrollHeight}
+async function loadChat(){
+  if(chatUser===me.id)return;
+  chatUser=me.id;chatId=null;$("chatLog").innerHTML="";
+  const{data}=await sb.from("conversas").select("id,mensagens").order("updated_at",{ascending:false}).limit(1);
+  if(!data||!data.length)return;
+  chatId=data[0].id;
+  for(const m of data[0].mensagens){const t=typeof m.content==="string"?m.content:m.content.filter(b=>b.type==="text").map(b=>b.text).join("");if(t.trim())chatBubble(m.role,t)}
+}
+$("chatNew").onclick=()=>{chatId=null;$("chatLog").innerHTML=""};
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
+$("chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const msg=$("chatInput").value.trim(),btn=e.submitter||$("chatForm").querySelector("button");if(!msg||btn.disabled)return;
+  btn.disabled=true;$("chatInput").value="";chatBubble("user",msg);chatBubble("assistant pending","Consultando o painel…");
+  try{
+    const{data}=await sb.auth.getSession();
+    const r=await fetch(ASSISTENTE_URL.replace(/\/$/,"")+"/chat",{method:"POST",headers:{"Authorization":"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({mensagem:msg,conversa_id:chatId})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.erro||"Não foi possível falar com o assistente.");
+    chatId=j.conversa_id;chatBubble("assistant",j.resposta);
+  }catch(err){chatBubble("assistant err",err.message)}
+  finally{$("chatLog").querySelector(".pending")?.remove();btn.disabled=false}
+});
+
+/* Sai sozinho após 30 min sem uso: dados de clientes não ficam expostos em computador esquecido aberto. */
+const IDLE_MS=30*60*1000;let idleTimer=null,idleOut=false;
+function resetIdle(){
+  clearTimeout(idleTimer);
+  // scope local: não derruba a sessão do mesmo usuário em outros aparelhos
+  if(me)idleTimer=setTimeout(()=>{idleOut=true;sb.auth.signOut({scope:"local"})},IDLE_MS);
+}
+["pointerdown","keydown"].forEach(e=>addEventListener(e,resetIdle,{passive:true}));
+
+function setPrivacy(on){
+  document.body.classList.toggle("privacy",on);
+  $("privacyToggle").setAttribute("aria-pressed",String(on));
+  $("privacyToggle").textContent=on?"Mostrar dados":"Ocultar dados";
+  try{localStorage.setItem("caju:privacy",on?"1":"0")}catch(e){}
+}
+$("privacyToggle").onclick=()=>setPrivacy(!document.body.classList.contains("privacy"));
+
+/* ---------- PERSONALIZAR: tema, tamanho da letra e nome ---------- */
+const FONT_SCALES=["0.9","1","1.1","1.25"];
+function applyLook(theme,font){
+  theme=["light","dark"].includes(theme)?theme:"";
+  font=FONT_SCALES.includes(String(font))?String(font):"1";
+  if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme;
+  $("logoDark").media=theme==="dark"?"all":theme==="light"?"not all":"(prefers-color-scheme: dark)";
+  document.documentElement.style.setProperty("--zoom",font);
+  // cópia local: a tela de login já abre no tema escolhido
+  try{localStorage.setItem("caju:look",JSON.stringify({theme,font}))}catch(e){}
+}
+function fillSettings(){
+  const md=me&&me.user_metadata||{};
+  $("setName").value=md.display_name||"";
+  $("setTheme").value=document.documentElement.dataset.theme||"";
+  $("setFont").value=getComputedStyle(document.documentElement).getPropertyValue("--zoom").trim()||"1";
+  $("settingsMsg").textContent="";
+}
+$("setTheme").onchange=$("setFont").onchange=()=>applyLook($("setTheme").value,$("setFont").value);
+$("settingsForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const data={display_name:$("setName").value.trim().slice(0,40),theme:$("setTheme").value,font_scale:$("setFont").value};
+  $("settingsMsg").textContent="Salvando…";$("settingsMsg").className="settings-msg";
+  const{data:result,error}=await sb.auth.updateUser({data});
+  if(error){console.error("Não consegui salvar as preferências.",error);$("settingsMsg").textContent="Não consegui salvar. Confira sua conexão e tente de novo.";$("settingsMsg").className="settings-msg err";return}
+  me=result.user;applyLook(data.theme,data.font_scale);render();
+  $("settingsMsg").textContent="Preferências salvas.";$("settingsMsg").className="settings-msg ok";
+});
+{let look={};try{look=JSON.parse(localStorage.getItem("caju:look")||"{}")}catch(e){}applyLook(look.theme,look.font)}
+{let saved=false;try{saved=localStorage.getItem("caju:privacy")==="1"}catch(e){}setPrivacy(saved)}
+
 async function start(){
   const{data,error}=await sb.rpc("am_i_member");
   if(error||!data){mode="denied";drawAuth("O e-mail "+(me?me.email:"")+" ainda não foi autorizado a usar o painel. Peça para a administradora liberar.",true);return}
-  $("auth").hidden=true;$("app").hidden=false;$("who").textContent=me.email;
+  $("auth").hidden=true;$("app").hidden=false;$("who").textContent=me.email;resetIdle();
+  const md=me.user_metadata||{};
+  if("theme" in md||"font_scale" in md)applyLook(md.theme,md.font_scale);
+  fillSettings();
   try{$("agendaOwner").value=localStorage.getItem(agendaOwnerKey())||""}catch(error){console.error("Não consegui carregar o nome salvo para a agenda.",error)}
   await load();subscribe();loadGoogleEvents();
 }
@@ -942,23 +1080,29 @@ function subscribe(){
   ch=channel.subscribe();
 }
 function stop(){
+  clearTimeout(idleTimer);
   if(ch){sb.removeChannel(ch);ch=null}
   D={clients:[],deliveries:[],contracts:[],financeEntries:[],financeRecurring:[]};CONTENT={posts:[],tasks:[],checklist:[],leads:[],birthdays:[]};contentError="";contentNotice="";financeError="";financeNotice="";contractError="";profileTab="publications";me=null;googleAgendaRequest++;googleAgendaLoading=false;googleAccessToken="";googleTokenExpiry=0;googleEvents=[];googleEventMonth="";
   $("agendaOwner").value="";$("disconnectGoogle").hidden=true;setAgendaStatus("As reuniões do Google aparecem depois de conectar sua conta.");
 }
 async function load(){
-  const[c,d,k,f,r,posts,tasks,checklist,leads,birthdays]=await Promise.all([
+  const[c,d,k,f,r,posts,tasks,checklist,leads,birthdays,adm]=await Promise.all([
     sb.from("clients").select("id,name,contact,drive_folder_url,contact_email,contact_phone").order("name"),
     sb.from("deliveries").select("id,client_id,title,type,due,publication_date,owner,status,done_at,updated_by,updated_at"),
     sb.from("client_contracts").select("id,client_id,title,amount,due_day,start_date,end_date,contract_url,active,finance_recurring_id").order("created_at",{ascending:false}),
     sb.from("finance_entries").select("id,kind,client_id,title,category,amount,due_date,paid_at,recurrence_id,recurrence_month").order("due_date"),
     sb.from("finance_recurring").select("id,kind,client_id,title,category,amount,day_of_month,start_date,end_date,active").order("created_at"),
-    sb.from("content_posts").select("id,client_id,title,caption,format,status,publish_at,published_at,cover_url,updated_by").order("publish_at",{ascending:true,nullsFirst:false}),
+    sb.from("content_posts").select("id,client_id,title,caption,format,status,publish_at,published_at,updated_by,media_url,share_token,share_expires_at,client_feedback,client_decided_at").order("publish_at",{ascending:true,nullsFirst:false}),
     sb.from("team_tasks").select("id,title,notes,owner,due_date,done,status,position,created_at").order("position").order("created_at"),
-    sb.from("team_checklist").select("id,title,done,position").order("position").order("created_at"),
+    sb.from("team_checklist").select("*").order("position").order("created_at"),
     sb.from("leads").select("id,name,contact,source,next_step,status").order("created_at",{ascending:false}),
-    sb.from("birthdays").select("id,name,birthday,kind").order("birthday")
+    sb.from("birthdays").select("id,name,birthday,kind").order("birthday"),
+    sb.rpc("am_i_admin")
   ]);
+  // Sem a seção 10 do SQL a função não existe: mantém tudo visível, como antes.
+  const isAdmin=adm.error?true:adm.data===true;
+  document.querySelector('[data-v="finance"]').hidden=!isAdmin;document.querySelector('[data-tab="contracts"]').hidden=!isAdmin;
+  if(!isAdmin&&profileTab==="contracts")profileTab="publications";if(!isAdmin&&view==="finance")view="home";
   if(!c.error)D.clients=c.data;if(!d.error)D.deliveries=d.data;
   D.contracts=k.error?[]:k.data;
   D.financeEntries=f.error?[]:f.data;D.financeRecurring=r.error?[]:r.data;
@@ -1040,7 +1184,7 @@ const MARKETING_DATES=[
   {month:11,day:10,title:"Dia dos Direitos Humanos",region:"Internacional",kind:"Conscientização"},
   {month:11,day:25,title:"Natal",region:"Brasil · Internacional",kind:"Comemorativa"}
 ];
-const CONTENT_MESSAGE_IDS=["contentMessage","tasksMessage","checklistMessage","scheduleMessage","trendsMessage","ideasMessage","productionMessage","approvalsMessage","feedMessage","leadsMessage","birthdaysMessage"];
+const CONTENT_MESSAGE_IDS=["contentMessage","tasksMessage","checklistMessage","scheduleMessage","trendsMessage","ideasMessage","productionMessage","leadsMessage","birthdaysMessage"];
 function renderContentMessages(){
   const message=contentError||contentNotice;
   for(const id of CONTENT_MESSAGE_IDS){const el=$(id);if(!el)continue;el.textContent=message;el.hidden=!message;el.className="content-message"+(contentError||contentNoticeState==="err"?" err":contentNoticeState==="ok"?" ok":"")}
@@ -1113,10 +1257,12 @@ function postCard(post,compact=false){
   const actions=[];
   if(post.status==="idea")actions.push(`<button data-action="post-status" data-id="${esc(post.id)}" data-status="production">Iniciar produção</button>`);
   if(post.status==="production")actions.push(`<button data-action="post-status" data-id="${esc(post.id)}" data-status="review">Enviar para aprovação</button>`);
-  if(post.status==="review")actions.push(`<button data-action="post-status" data-id="${esc(post.id)}" data-status="approved">Aprovar</button><button data-action="post-status" data-id="${esc(post.id)}" data-status="production">Devolver</button>`);
+  if(post.status==="review")actions.push(`<button data-action="share-post" data-id="${esc(post.id)}">Copiar link do cliente</button><button data-action="post-status" data-id="${esc(post.id)}" data-status="approved">Aprovar</button><button data-action="post-status" data-id="${esc(post.id)}" data-status="production">Devolver</button>`);
   if(post.status==="approved"||post.status==="scheduled")actions.push(`<button data-action="post-status" data-id="${esc(post.id)}" data-status="${post.status==="scheduled"?"published":"scheduled"}">${post.status==="scheduled"?"Marcar publicado":"Programar"}</button>`);
   const when=post.publish_at?contentDate(post.publish_at):"Sem horário";
-  return `<article class="content-card"><div class="content-row"><div class="content-row-main"><b>${esc(post.title)}</b><small>${esc(post.format||"Post")}${client?" · "+esc(client.name):""}</small></div>${postPill(post.status)}</div>${compact?"":`<p>${esc(post.caption||"Sem legenda ou briefing.")}</p><div class="content-meta">Publicação: ${when}${post.updated_by?" · Editado por "+esc(post.updated_by.split("@")[0]):""}</div><div class="content-actions">${actions.join("")}<button data-action="delete-post" data-id="${esc(post.id)}">Remover</button></div><div class="content-actions" style="margin-top:8px"><input aria-label="Data e hora da publicação" type="datetime-local" value="${esc(contentDateInput(post.publish_at))}" data-post-date="${esc(post.id)}"><button data-action="save-post-date" data-id="${esc(post.id)}">Salvar data</button></div>`}</article>`;
+  const feedback=post.client_decided_at?`<div class="content-feedback">Cliente respondeu em ${esc(new Date(post.client_decided_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}))}${post.client_feedback?": “"+esc(post.client_feedback)+"”":" — aprovado."}</div>`:"";
+  const media=["production","review","approved"].includes(post.status)?`<div class="content-actions" style="margin-top:8px"><input aria-label="Link do conteúdo no Google Drive" type="url" placeholder="Link do conteúdo no Drive" value="${esc(post.media_url||"")}" data-post-media="${esc(post.id)}"><button data-action="save-post-media" data-id="${esc(post.id)}">Salvar link</button></div>`:"";
+  return `<article class="content-card"><div class="content-row"><div class="content-row-main"><b>${esc(post.title)}</b><small>${esc(post.format||"Post")}${client?" · "+esc(client.name):""}</small></div>${postPill(post.status)}</div>${compact?"":`<p>${esc(post.caption||"Sem legenda ou briefing.")}</p>${feedback}${media}<div class="content-meta">Publicação: ${when}${post.updated_by?" · Editado por "+esc(post.updated_by.split("@")[0]):""}</div><div class="content-actions">${actions.join("")}<button data-action="delete-post" data-id="${esc(post.id)}">Remover</button></div><div class="content-actions" style="margin-top:8px"><input aria-label="Data e hora da publicação" type="datetime-local" value="${esc(contentDateInput(post.publish_at))}" data-post-date="${esc(post.id)}"><button data-action="save-post-date" data-id="${esc(post.id)}">Salvar data</button></div>`}</article>`;
 }
 function contentRowPost(post){
   return `<div class="content-row"><div class="content-row-main"><b>${esc(post.title)}</b><small>${esc(post.format||"Post")} · ${contentDate(post.publish_at)}</small></div>${postPill(post.status)}</div>`;
@@ -1131,6 +1277,7 @@ function taskSort(a,b){
 function taskListRow(task){
   const status=taskStatus(task),done=status==="done",idea=status==="idea";
   const meta=[task.owner,task.due_date?contentDate(task.due_date):""].filter(Boolean).map(esc);
+  if(!task.due_date&&!done&&!idea)meta.push(`<button class="task-no-date" type="button" data-action="edit-task" data-id="${esc(task.id)}" title="Definir prazo">Prazo a definir</button>`);
   const checkbox=idea?'<span class="task-check" aria-hidden="true">✧</span>':`<label class="task-check"><input type="checkbox" data-action="task-toggle" data-id="${esc(task.id)}" aria-label="${done?"Reabrir":"Concluir"} ${esc(task.title)}" ${done?"checked":""}></label>`;
   const progress=(!done&&!idea)?`<select data-action="task-progress" data-id="${esc(task.id)}" aria-label="Etapa de ${esc(task.title)}"><option value="todo"${status==="todo"?" selected":""}>A fazer</option><option value="doing"${status==="doing"?" selected":""}>Em andamento</option></select>`:"";
   return `<article class="task-list-row${done?" done":""}">${checkbox}<div class="task-list-main"><button class="task-list-title" type="button" data-action="edit-task" data-id="${esc(task.id)}">${esc(task.title)}</button>${task.notes?`<p class="task-list-notes">${esc(task.notes)}</p>`:""}</div><div class="task-list-meta">${meta.join("<span>·</span>")}${progress}</div><button class="task-icon-btn" type="button" data-action="delete-task" data-id="${esc(task.id)}" aria-label="Remover ${esc(task.title)}" title="Remover">⌫</button></article>`;
@@ -1144,7 +1291,7 @@ function renderTaskBoard(tasks){
   const ideas=tasks.filter(task=>taskStatus(task)==="idea").sort(taskSort);
   $("taskSummary").textContent=open.length+" para fazer · "+done.length+" "+(done.length===1?"feita":"feitas");
   $("taskBoard").innerHTML=
-    taskSection("Para fazer",open,"Nenhuma tarefa por enquanto.",`<form class="task-inline-form" id="taskForm"><input id="taskTitle" placeholder="Nova tarefa" maxlength="120" aria-label="Nome da nova tarefa" required><button type="button" data-action="toggle-task-details" data-target="taskDetails" aria-expanded="false">Detalhes</button><button class="task-add-btn" type="submit" aria-label="Adicionar tarefa" title="Adicionar tarefa">+</button><div class="task-inline-details" id="taskDetails" hidden><input id="taskOwner" placeholder="Responsável" maxlength="80"><input id="taskDue" type="date" aria-label="Prazo"><textarea id="taskNotes" placeholder="Anotações (opcional)" maxlength="1000"></textarea></div></form>`) +
+    taskSection("Para fazer",open,"Nenhuma tarefa por enquanto.",`<form class="task-inline-form" id="taskForm"><input id="taskTitle" placeholder="Nova tarefa" maxlength="120" aria-label="Nome da nova tarefa" required><input class="task-due-input" id="taskDue" type="date" aria-label="Prazo da nova tarefa" title="Prazo (opcional)"><button type="button" data-action="toggle-task-details" data-target="taskDetails" aria-expanded="false">Detalhes</button><button class="task-add-btn" type="submit" aria-label="Adicionar tarefa" title="Adicionar tarefa">+</button><div class="task-inline-details" id="taskDetails" hidden><input id="taskOwner" placeholder="Responsável" maxlength="80"><textarea id="taskNotes" placeholder="Anotações (opcional)" maxlength="1000"></textarea></div></form>`) +
     taskSection("Feitos",done,"As tarefas concluídas aparecerão aqui.") +
     taskSection("Ideias e anotações",ideas,"Guarde ideias para consultar depois.",`<form class="task-inline-form" id="taskIdeaForm"><input id="taskIdeaTitle" placeholder="Nova ideia ou anotação" maxlength="120" aria-label="Nova ideia ou anotação" required><button type="button" data-action="toggle-task-details" data-target="ideaDetails" aria-expanded="false">Detalhes</button><button class="task-add-btn" type="submit" aria-label="Adicionar ideia" title="Adicionar ideia">+</button><div class="task-inline-details" id="ideaDetails" hidden><textarea id="taskIdeaNotes" placeholder="Anotações adicionais (opcional)" maxlength="1000"></textarea></div></form>`);
 }
@@ -1166,7 +1313,7 @@ function renderContentHub(){
   if(document.activeElement!==$("contentSearch"))$("contentSearch").value=contentSearch;
   if(document.activeElement!==$("taskSearch"))$("taskSearch").value=contentSearch;
   const posts=CONTENT.posts.filter(contentSearchMatch),tasks=CONTENT.tasks;
-  $("displayName").textContent=me&&me.email?((me.user_metadata&&me.user_metadata.full_name)||me.email.split("@")[0]).trim().split(/[\s._-]+/)[0]:"equipe";
+  $("displayName").textContent=me&&me.email?((me.user_metadata&&me.user_metadata.display_name)||((me.user_metadata&&me.user_metadata.full_name)||me.email.split("@")[0]).trim().split(/[\s._-]+/)[0]):"equipe";
   $("metricProduction").textContent=CONTENT.posts.filter(p=>p.status==="production").length;
   $("metricReview").textContent=CONTENT.posts.filter(p=>p.status==="review").length;
   $("metricScheduled").textContent=CONTENT.posts.filter(p=>p.status==="scheduled").length;
@@ -1174,17 +1321,15 @@ function renderContentHub(){
   $("dashSub").textContent=contentError?"Atenção: confira a configuração do banco para carregar os dados compartilhados.":openTaskCount+" "+(openTaskCount===1?"tarefa":"tarefas")+" em aberto · "+reviewCount+" "+(reviewCount===1?"conteúdo aguarda":"conteúdos aguardam")+" aprovação.";
   const upcoming=posts.filter(p=>p.publish_at&&["scheduled","approved"].includes(p.status)&&new Date(p.publish_at)>=new Date()).sort((a,b)=>a.publish_at.localeCompare(b.publish_at)).slice(0,5);
   $("homeSchedule").innerHTML=upcoming.length?upcoming.map(contentRowPost).join(""):'<div class="content-empty">Nenhuma publicação próxima.</div>';
-  const tasksToday=tasks.filter(t=>taskStatus(t)!=="idea"&&t.due_date===today()&&contentSearchMatch(t));
-  $("homeTasks").innerHTML=tasksToday.length?tasksToday.map(contentTaskRow).join(""):'<div class="content-empty">Nenhuma tarefa para hoje.</div>';
+  const tasksToday=tasks.filter(t=>["todo","doing"].includes(taskStatus(t))&&(!t.due_date||t.due_date<=today())&&contentSearchMatch(t)).sort((a,b)=>(a.due_date?0:1)-(b.due_date?0:1)||(a.due_date||"").localeCompare(b.due_date||"")||taskSort(a,b));
+  $("homeTasks").innerHTML=tasksToday.length?tasksToday.map(contentTaskRow).join(""):'<div class="content-empty">Nenhuma tarefa em aberto para hoje.</div>';
   renderHomeCalendar();
   const filtered=CONTENT.posts.filter(p=>!$("postFilter").value||p.status===$("postFilter").value).filter(contentSearchMatch);
   $("ideaList").innerHTML=filtered.length?filtered.map(p=>postCard(p)).join(""):'<div class="content-empty">Nenhuma pauta encontrada. Adicione uma ideia acima.</div>';
   const pipelineStates=["idea","production","review","approved"];
   $("productionBoard").innerHTML=pipelineStates.map(state=>{const list=posts.filter(p=>p.status===state);return `<section class="pipeline-col"><h2>${esc(POST_STATES[state])}<small>${list.length}</small></h2>${list.map(p=>postCard(p)).join("")||'<div class="content-empty">Nenhum conteúdo.</div>'}</section>`}).join("");
-  const approvals=posts.filter(p=>p.status==="review");
-  $("approvalList").innerHTML=approvals.length?approvals.map(p=>postCard(p)).join(""):'<div class="content-empty">Nenhum conteúdo aguardando revisão.</div>';
   renderTaskBoard(tasks.filter(contentSearchMatch));
-  $("checklistList").innerHTML=CONTENT.checklist.length?CONTENT.checklist.map(item=>`<div class="check-row ${item.done?"done":""}"><input type="checkbox" aria-label="Marcar ${esc(item.title)}" data-action="checklist-toggle" data-id="${esc(item.id)}" ${item.done?"checked":""}><span>${esc(item.title)}</span><button class="content-icon-btn" type="button" data-action="delete-checklist" data-id="${esc(item.id)}">Remover</button></div>`).join(""):'<div class="content-empty">Seu checklist está vazio.</div>';
+  renderWeekChecklist();
   const monthPosts=CONTENT.posts.filter(p=>p.publish_at&&dkey(new Date(p.publish_at)).slice(0,7)===dkey(contentMonth).slice(0,7));
   renderContentCalendar(monthPosts);
   const leads=CONTENT.leads;
@@ -1193,10 +1338,6 @@ function renderContentHub(){
   const selectedClient=$("postClient").value;
   $("postClient").innerHTML='<option value="">Conteúdo da Caju</option>'+D.clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
   if(D.clients.some(c=>c.id===selectedClient))$("postClient").value=selectedClient;
-}
-function feedTile(post){
-  const image=post.cover_url&&/^https?:\/\//i.test(post.cover_url)?`<img src="${esc(post.cover_url)}" alt="" loading="lazy">`:"";
-  return `<div class="feed-tile">${image}<span>${esc(post.title)}</span></div>`;
 }
 function renderContentCalendar(posts){
   const year=contentMonth.getFullYear(),month=contentMonth.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,start=new Date(year,month,1-offset);
@@ -1211,8 +1352,6 @@ function renderContentCalendar(posts){
   });
   $("contentMonthGrid").innerHTML=days.concat(cells).join("");
   $("marketingDateList").innerHTML=importantDates.length?importantDates.map(item=>`<article class="marketing-date-card"><span class="marketing-date-day">${item.date.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}</span><div class="marketing-date-main"><b>${esc(item.title)}</b><small>${esc(item.region)} · ${esc(item.kind)}</small></div><button class="marketing-date-create" type="button" data-action="create-date-content" data-title="${esc(item.title)}" data-date="${item.key}">Criar pauta</button></article>`).join(""):'<p class="marketing-date-empty">Nenhuma data sazonal cadastrada para este mês.</p>';
-  const tiles=posts.filter(p=>["scheduled","published"].includes(p.status)).sort((a,b)=>(a.publish_at||"").localeCompare(b.publish_at||""));
-  $("feedGrid").innerHTML=tiles.length?tiles.map(feedTile).join(""):'<div class="content-empty">Ainda não há publicações programadas ou publicadas.</div>';
 }
 function renderHomeCalendar(){
   const year=homeCalendarMonth.getFullYear(),month=homeCalendarMonth.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,start=new Date(year,month,1-offset);
@@ -1228,6 +1367,27 @@ function renderBirthdays(){
   const todayDate=new Date(),currentYear=todayDate.getFullYear(),todayMidnight=new Date(currentYear,todayDate.getMonth(),todayDate.getDate());
   const sorted=CONTENT.birthdays.map(person=>{const date=new Date(person.birthday+"T00:00:00"),next=new Date(currentYear,date.getMonth(),date.getDate());if(next<todayMidnight)next.setFullYear(currentYear+1);return{person,date,next}}).sort((a,b)=>a.next-b.next);
   return sorted.length?sorted.map(({person,date,next})=>`<article class="content-card"><h3>${esc(person.name)}</h3><div class="content-meta">${esc(person.kind)} · ${date.toLocaleDateString("pt-BR",{day:"2-digit",month:"long"})}</div><span class="content-pill">${next.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}</span><div class="content-actions" style="margin-top:9px"><button data-action="delete-birthday" data-id="${esc(person.id)}">Remover</button></div></article>`).join(""):'<div class="content-empty">Nenhum aniversário cadastrado.</div>';
+}
+const WEEK_DAYS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+function weekStartDate(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function weekStartKey(){return dkey(weekStartDate())}
+function todayWeekday(){return (new Date().getDay()+6)%7+1}
+function checklistChecked(item){return "done_week" in item?item.done_week===weekStartKey():Boolean(item.done)}
+function checklistRow(item,unassigned){
+  const checked=checklistChecked(item);
+  const move=unassigned?`<select data-action="checklist-day" data-id="${esc(item.id)}" aria-label="Dia de ${esc(item.title)}"><option value="">Escolher dia</option>${WEEK_DAYS.map((d,i)=>`<option value="${i+1}">${d}</option>`).join("")}</select>`:"";
+  return `<div class="check-row ${checked?"done":""}"><input type="checkbox" aria-label="Marcar ${esc(item.title)}" data-action="checklist-toggle" data-id="${esc(item.id)}" ${checked?"checked":""}><span>${esc(item.title)}</span>${move}<button class="week-del" type="button" data-action="delete-checklist" data-id="${esc(item.id)}" aria-label="Remover ${esc(item.title)}" title="Remover">✕</button></div>`;
+}
+function renderWeekChecklist(){
+  const items=CONTENT.checklist,start=weekStartDate(),td=todayWeekday();
+  const unassigned=items.filter(i=>!(Number(i.weekday)>=1&&Number(i.weekday)<=7));
+  const cols=WEEK_DAYS.map((name,idx)=>{
+    const day=idx+1,date=new Date(start);date.setDate(start.getDate()+idx);
+    const list=items.filter(i=>Number(i.weekday)===day),doneCount=list.filter(checklistChecked).length;
+    return `<section class="week-col${day===td?" today":""}"><div class="week-col-head"><b>${name}</b><small>${pad(date.getDate())}/${pad(date.getMonth()+1)}${list.length?` · <span class="week-count">${doneCount}/${list.length}</span>`:""}</small></div>${list.map(i=>checklistRow(i,false)).join("")||'<div class="content-empty">Nada fixo.</div>'}<button class="week-add" type="button" data-action="checklist-add-day" data-day="${day}">+ Adicionar</button></section>`;
+  }).join("");
+  const loose=unassigned.length?`<div class="dash-panel week-unassigned"><h2>Sem dia definido <small class="week-count">${unassigned.length}</small></h2>${unassigned.map(i=>checklistRow(i,true)).join("")}</div>`:"";
+  $("checklistList").innerHTML=loose+`<div class="week-grid">${cols}</div>`;
 }
 async function saveContentMutation(query,success){
   try{
@@ -1258,6 +1418,36 @@ const financeMonthBounds=month=>({start:month+"-01",end:(()=>{const[y,m]=month.s
 const financeLabel=kind=>kind==="income"?"Receita":"Despesa";
 const financeDate=date=>date?new Date(date+"T00:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"}):"Sem data";
 const financeForMonth=date=>date&&date.slice(0,7)===financeMonth;
+let financeExportRows=[];
+
+/* ---------- EXPORTAR PLANILHA (CSV) ---------- */
+// ";" e vírgula decimal para abrir certo no Excel em português; o BOM garante os acentos.
+function downloadCsv(filename,rows){
+  const cell=value=>{
+    let text=value==null?"":String(value);
+    if(/^[=+\-@\t\r]/.test(text))text="'"+text; // impede que o Excel execute fórmulas vindas dos dados
+    return '"'+text.replace(/"/g,'""')+'"';
+  };
+  const csv="﻿"+rows.map(row=>row.map(cell).join(";")).join("\r\n");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.download=filename;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+const csvMoney=value=>Number(value||0).toFixed(2).replace(".",",");
+function exportClients(){
+  const rows=[["Cliente","Responsável","E-mail","Telefone","Pasta do Drive","Contratos ativos","Valor mensal ativo (R$)"]];
+  D.clients.forEach(c=>{
+    const active=D.contracts.filter(k=>k.client_id===c.id&&k.active);
+    rows.push([c.name,c.contact,c.contact_email,c.contact_phone,c.drive_folder_url,active.length,csvMoney(active.reduce((sum,k)=>sum+Number(k.amount||0),0))]);
+  });
+  downloadCsv("caju-clientes-"+today()+".csv",rows);
+}
+function exportFinance(){
+  const rows=[["Tipo","Descrição","Categoria","Cliente","Valor (R$)","Vencimento","Pago em","Situação"]];
+  financeExportRows.forEach(e=>rows.push([financeLabel(e.kind),e.title,e.category||"Outros",e.client_id?cn(e.client_id):"",csvMoney(e.amount),financeDate(e.due_date),e.paid_at?financeDate(e.paid_at):"",e.paid_at?(e.kind==="income"?"Recebido":"Pago"):(e.due_date<today()?"Atrasado":"Em aberto")]));
+  downloadCsv("caju-financeiro-"+financeMonth+".csv",rows);
+}
 function financeProjectedRules(){
   const period=financeMonth+"-01";
   return D.financeRecurring.filter(r=>{const due=financeDueDate(r,financeMonth);return r.active&&r.start_date<=due&&(!r.end_date||r.end_date>=due)&&!D.financeEntries.some(e=>e.recurrence_id===r.id&&e.recurrence_month===period)});
@@ -1292,6 +1482,7 @@ function renderFinance(){
   $("financeBalance").textContent=money(received-spent);$("financeProjectedBalance").textContent=money(received-spent+receivable-payable+recurringIn-recurringOut);
   $("financeRecurringNet").textContent=money(recurringIn-recurringOut);
   const monthItems=entries.filter(e=>(!e.paid_at&&e.due_date<=end)||(e.due_date&&e.due_date>=start&&e.due_date<=end)||financeForMonth(e.paid_at)).sort((a,b)=>(a.due_date||"").localeCompare(b.due_date||""));
+  financeExportRows=monthItems;
   $("financeEntryCount").textContent=monthItems.length+" "+(monthItems.length===1?"item":"itens");
   $("financeEntryList").innerHTML=monthItems.length?monthItems.map(e=>{
     const paid=Boolean(e.paid_at),overdue=!paid&&e.due_date<today(),action=paid?"Reabrir":"Marcar "+(e.kind==="income"?"recebido":"pago");
@@ -1331,6 +1522,9 @@ function driveFolderUrl(value){
     const url=new URL(value);
     return url.protocol==="https:"&&url.hostname==="drive.google.com"&&/\/folders\/[a-zA-Z0-9_-]+(?:\/|$)/.test(url.pathname)?url.href:null;
   }catch{return null}
+}
+function driveContentUrl(value){
+  try{const url=new URL(value);return url.protocol==="https:"&&url.hostname==="drive.google.com"?url.href:null}catch{return null}
 }
 function externalHttpsUrl(value){
   try{const url=new URL(value);return url.protocol==="https:"?url.href:null}catch{return null}
@@ -1610,7 +1804,10 @@ document.addEventListener("click",e=>{
       homeCalendarMonth=new Date(homeCalendarMonth.getFullYear(),homeCalendarMonth.getMonth()+step,1);renderHomeCalendar();return;
     }
     if(action.dataset.action==="reset-checklist"){
-      saveContentMutation(sb.from("team_checklist").update({done:false}).eq("done",true),"Checklist desmarcado.");return;
+      saveContentMutation(sb.from("team_checklist").update({done:false,done_week:null}).not("id","is",null),"Semana desmarcada.");return;
+    }
+    if(action.dataset.action==="checklist-add-day"){
+      $("checklistDay").value=action.dataset.day;$("checklistTitle").focus();$("checklistForm").scrollIntoView({behavior:"smooth",block:"center"});return;
     }
     if(action.dataset.action==="edit-task"){openTaskEditor(id);return}
     if(action.dataset.action==="move-task"){
@@ -1628,6 +1825,28 @@ document.addEventListener("click",e=>{
       if(action.dataset.status==="published")changes.published_at=new Date().toISOString();
       saveContentMutation(sb.from("content_posts").update(changes).eq("id",id),action.dataset.status==="published"?"Publicação marcada como feita manualmente.":"Etapa do conteúdo atualizada.");return;
     }
+    if(action.dataset.action==="save-post-media"){
+      const raw=action.closest(".content-card").querySelector("[data-post-media]").value.trim();
+      const url=raw?driveContentUrl(raw):null;
+      if(raw&&!url){setContentNotice("Use um link https://drive.google.com/... do arquivo ou da pasta.","err");return}
+      saveContentMutation(sb.from("content_posts").update({media_url:url}).eq("id",id),"Link do conteúdo salvo.");return;
+    }
+    if(action.dataset.action==="share-post"){
+      const post=CONTENT.posts.find(item=>item.id===id);if(!post)return;
+      if(!post.media_url){setContentNotice("Salve o link do Drive no cartão antes de enviar ao cliente.","err");return}
+      (async()=>{
+        let token=post.share_token;
+        if(!token||!post.share_expires_at||new Date(post.share_expires_at)<=new Date()){
+          token=crypto.randomUUID();
+          const expires=new Date(Date.now()+7*864e5).toISOString();
+          if(!await saveContentMutation(sb.from("content_posts").update({share_token:token,share_expires_at:expires}).eq("id",id),"Link do cliente gerado."))return;
+        }
+        const link=new URL("aprovar.html?t="+token,location.href).href;
+        try{await navigator.clipboard.writeText(link);setContentNotice("Link copiado! Vale por 7 dias: "+link,"ok")}
+        catch{prompt("Copie o link e envie ao cliente:",link)}
+      })();
+      return;
+    }
     if(action.dataset.action==="save-post-date"){
       const input=action.closest(".content-card").querySelector("[data-post-date]");
       if(!input.value){setContentNotice("Escolha uma data e horário para programar a publicação.","err");return}
@@ -1637,13 +1856,15 @@ document.addEventListener("click",e=>{
     }
     return;
   }
-  const n=e.target.closest("nav button");if(n){view=n.dataset.v;armed="";render();if(view==="home")loadGoogleEvents();return}
+  const n=e.target.closest("nav button");if(n){view=n.dataset.v;armed="";render();if(view==="home")loadGoogleEvents();if(view==="assistant")loadChat();return}
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,a=b.dataset.a;
   if(a==="finance-prev"||a==="finance-next"){
     const[y,m]=financeMonth.split("-").map(Number),delta=a==="finance-prev"?-1:1,date=new Date(y,m-1+delta,1);
     financeMonth=dkey(date).slice(0,7);financeNotice="";render();return;
   }
   if(a==="finance-add"){if(!financeError)openFinanceForm();return}
+  if(a==="export-clients"){exportClients();return}
+  if(a==="export-finance"){exportFinance();return}
   if(a==="finance-add-recurring"){if(!financeError)openRecurringForm();return}
   if(a==="finance-toggle"){
     const entry=D.financeEntries.find(x=>x.id===id);if(entry)updateFinanceEntry(id,{paid_at:entry.paid_at?null:today()});return;
@@ -1709,7 +1930,8 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
   const el=e.target.closest("[data-action]");if(!el)return;
   const id=el.dataset.id;
-  if(el.dataset.action==="checklist-toggle")saveContentMutation(sb.from("team_checklist").update({done:el.checked}).eq("id",id),el.checked?"Item marcado como concluído.":"Item desmarcado.");
+  if(el.dataset.action==="checklist-toggle")saveContentMutation(sb.from("team_checklist").update({done:el.checked,done_week:el.checked?weekStartKey():null}).eq("id",id),el.checked?"Item marcado como concluído.":"Item desmarcado.");
+  if(el.dataset.action==="checklist-day"&&el.value)saveContentMutation(sb.from("team_checklist").update({weekday:Number(el.value)}).eq("id",id),"Item colocado em "+WEEK_DAYS[Number(el.value)-1]+".");
   if(el.dataset.action==="lead-status")saveContentMutation(sb.from("leads").update({status:el.value}).eq("id",id),"Situação do contato atualizada.");
   if(el.dataset.action==="task-toggle")updateTaskStatus(id,el.checked?"done":"todo");
   if(el.dataset.action==="task-progress")updateTaskStatus(id,el.value);
@@ -1784,12 +2006,14 @@ $("taskEditForm").addEventListener("submit",async e=>{
   if(saved)$("taskDialog").close();
 });
 $("taskEditCancel").onclick=()=>$("taskDialog").close();
+$("checklistDay").value=String(todayWeekday());
 $("checklistForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const title=$("checklistTitle").value.trim();if(!title)return;
   const position=CONTENT.checklist.reduce((max,item)=>Math.max(max,Number(item.position)||0),0)+1;
-  const saved=await saveContentMutation(sb.from("team_checklist").insert({title,position}),"Item adicionado ao checklist.");
-  if(saved)$("checklistForm").reset();
+  const weekday=Number($("checklistDay").value)||todayWeekday();
+  const saved=await saveContentMutation(sb.from("team_checklist").insert({title,position,weekday}),"Adicionado em "+WEEK_DAYS[weekday-1]+".");
+  if(saved){$("checklistTitle").value="";$("checklistDay").value=String(weekday);$("checklistTitle").focus()}
 });
 $("contentForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1797,7 +2021,7 @@ $("contentForm").addEventListener("submit",async e=>{
   const publishAt=$("postDate").value?new Date($("postDate").value).toISOString():null;
   const saved=await saveContentMutation(sb.from("content_posts").insert({
     title,format:$("postFormat").value,client_id:$("postClient").value||null,publish_at:publishAt,
-    cover_url:$("postCover").value.trim()||null,caption:$("postCaption").value.trim()||null,status:"idea"
+    caption:$("postCaption").value.trim()||null,status:"idea"
   }),"Pauta salva no banco de conteúdo.");
   if(saved){$("contentForm").reset();setContentNotice("Pauta salva no banco de conteúdo.","ok")}
 });
@@ -1905,7 +2129,7 @@ if(!configured){
       if(recovering)return;
       if(me&&me.id===session.user.id)return;
       me=session.user;setTimeout(start,0);
-    }else{stop();mode="in";drawAuth("")}
+    }else{stop();mode="in";drawAuth(idleOut?"Sessão encerrada após 30 minutos sem uso. Entre novamente.":"");idleOut=false}
   });
 }
 

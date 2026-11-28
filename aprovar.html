@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aprovação de conteúdo · Caju</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#F9EFE3;--card:#FFFBF7;--ink:#381F0A;--mute:#806D5E;--line:#E8D8CB;--ac:#861812;--ac-dark:#65110E;--ac-soft:#F3E2D7;--green:#58765B;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211711;--card:#30231D;--ink:#F9EFE3;--mute:#BEAA99;--line:#554236;--ac:#A8322A;--ac-dark:#DA8C80;--ac-soft:#4D2B26;--green:#91AA8F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#211711;--card:#30231D;--ink:#F9EFE3;--mute:#BEAA99;--line:#554236;--ac:#A8322A;--ac-dark:#DA8C80;--ac-soft:#4D2B26;--green:#91AA8F;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Poppins",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:0 auto;padding:28px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+header img{height:34px;width:auto}
+header span{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.kicker{font-size:12px;color:var(--mute);margin:0 0 4px}
+h1{font-size:26px;line-height:1.15;letter-spacing:-.6px;margin:0 0 10px}
+.preview{border-radius:14px;overflow:hidden;background:#000;margin:14px 0;display:flex;justify-content:center}
+.preview img,.preview video{display:block;max-width:100%;max-height:78vh;width:auto;height:auto}
+.preview video{width:100%;min-height:200px}
+.preview iframe{width:100%;aspect-ratio:4/5;border:0;display:block;background:var(--ac-soft)}
+.preview.vertical iframe{aspect-ratio:9/16;max-height:78vh}
+.drive-link{margin:-6px 0 0;font-size:12px;text-align:right}
+.drive-link a{color:var(--mute)}
+.caption{white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+.label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:16px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Poppins",sans-serif;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 42%,transparent);outline-offset:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{flex:1 1 180px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.state{border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:14px}
+.state.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.state.wait{background:var(--ac-soft);color:var(--ink)}
+.msg{min-height:20px;font-size:13px;margin:10px 0 0;color:var(--ac-dark)}
+.foot{text-align:center;font-size:12px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <header><img src="assets/caju-logo-red.png" alt="Caju"><span>Aprovação de conteúdo</span></header>
+ <div id="root"><div class="card"><p class="kicker">Carregando o conteúdo…</p></div></div>
+ <p class="foot">Este link é pessoal e vale por tempo limitado. Não compartilhe.</p>
+</main>
+<script>
+const SUPABASE_URL="COLE_AQUI_A_URL_DO_PROJETO";
+const SUPABASE_ANON_KEY="COLE_AQUI_A_CHAVE_ANON";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const token=new URLSearchParams(location.search).get("t")||"";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+
+// Aceita links de arquivo (/file/d/ID, ?id=ID) e de pasta (/folders/ID) do Google Drive.
+function driveInfo(value){
+  try{
+    const url=new URL(value);
+    if(url.protocol!=="https:"||url.hostname!=="drive.google.com")return null;
+    const folder=url.pathname.match(/\/folders\/([\w-]+)/);
+    if(folder)return{kind:"folder",href:url.href};
+    const id=(url.pathname.match(/\/file\/d\/([\w-]+)/)||[])[1]||url.searchParams.get("id");
+    if(id&&/^[\w-]+$/.test(id))return{kind:"file",href:url.href,preview:"https://drive.google.com/file/d/"+id+"/preview",download:"https://drive.google.com/uc?export=download&id="+id,thumb:"https://drive.google.com/thumbnail?id="+id+"&sz=w1600"};
+    return{kind:"other",href:url.href};
+  }catch{return null}
+}
+
+function showError(text){
+  $("root").innerHTML=`<div class="card"><h1>Link indisponível</h1><p>${esc(text)}</p></div>`;
+}
+
+async function load(){
+  if(!/^[0-9a-f-]{36}$/i.test(token)){showError("Este link está incompleto. Peça um novo link à equipe da Caju.");return}
+  const{data,error}=await sb.rpc("get_shared_post",{p_token:token});
+  if(error){console.error(error);showError("Não consegui carregar o conteúdo. Confira sua conexão e tente de novo.");return}
+  const post=data&&data[0];
+  if(!post){showError("Este link expirou ou não é mais válido. Peça um novo link à equipe da Caju.");return}
+  render(post);
+}
+
+function render(post){
+  const media=post.media_url?driveInfo(post.media_url):null;
+  const approved=["approved","scheduled","published"].includes(post.status);
+  const when=post.publish_at?new Date(post.publish_at).toLocaleString("pt-BR",{dateStyle:"long",timeStyle:"short"}):"";
+  let state="";
+  if(approved)state=`<div class="state ok">✓ Conteúdo aprovado${post.client_decided_at?" em "+esc(new Date(post.client_decided_at).toLocaleDateString("pt-BR")):""}. Obrigado!</div>`;
+  else if(post.status!=="review")state=`<div class="state wait">Recebemos seus ajustes e a equipe está trabalhando neles. Você vai receber uma nova versão por este mesmo link.${post.client_feedback?"<br><small>Seu pedido: “"+esc(post.client_feedback)+"”</small>":""}</div>`;
+
+  let mediaHtml="";
+  const isVideo=/reels|stories|v[ií]deo|video/i.test(post.format||"");
+  // Tenta tocar como vídeo; se não for vídeo vira imagem; se o Drive não entregar, cai na prévia do Drive.
+  if(media&&media.kind==="file")mediaHtml=`<div class="preview${isVideo?" vertical":""}" id="preview" data-thumb="${esc(media.thumb)}" data-fallback="${esc(media.preview)}"><video controls playsinline preload="metadata" src="${esc(media.download)}"></video></div><p class="drive-link"><a href="${esc(media.href)}" target="_blank" rel="noopener noreferrer">Não carregou? Abrir no Google Drive ↗</a></p>`;
+  else if(media)mediaHtml=`<p><a class="btn" href="${esc(media.href)}" target="_blank" rel="noopener noreferrer">Ver conteúdo no Google Drive ↗</a></p>`;
+
+  let actions="";
+  if(post.status==="review")actions=`<div class="card"><div class="acts" id="choice"><button class="btn primary" id="approve">Aprovar</button><button class="btn" id="changes">Pedir ajustes</button></div>
+   <div id="changesBox" hidden><label class="label" for="feedback">O que você quer ajustar?</label><textarea id="feedback" maxlength="2000" placeholder="Ex.: trocar a foto da capa, mudar a segunda frase da legenda…"></textarea><div class="acts" style="margin-top:10px"><button class="btn primary" id="sendChanges">Enviar ajustes</button><button class="btn" id="cancelChanges">Cancelar</button></div></div>
+   <p class="msg" id="msg" role="status"></p></div>`;
+  else if(approved&&media)actions=`<div class="card"><div class="acts"><a class="btn primary" href="${esc(media.download||media.href)}" target="_blank" rel="noopener noreferrer" download>Baixar conteúdo</a></div></div>`;
+
+  $("root").innerHTML=`${state}<div class="card"><p class="kicker">${esc(post.client_name||"Cliente")} · ${esc(post.format||"Post")}${when?" · "+esc(when):""}</p><h1>${esc(post.title)}</h1>${mediaHtml}${post.caption?`<p class="label">Legenda</p><p class="caption">${esc(post.caption)}</p>`:""}</div>${actions}`;
+  const preview=$("preview");
+  if(preview){
+    const toIframe=()=>{preview.innerHTML=`<iframe src="${esc(preview.dataset.fallback)}" title="Prévia do conteúdo" allow="autoplay"></iframe>`};
+    const toImage=()=>{preview.innerHTML=`<img src="${esc(preview.dataset.thumb)}" alt="Prévia do conteúdo">`;preview.querySelector("img").addEventListener("error",toIframe,{once:true})};
+    const video=preview.querySelector("video");
+    video.addEventListener("error",toImage,{once:true});
+    video.addEventListener("loadedmetadata",()=>{if(!video.videoWidth)toImage()},{once:true});
+  }
+
+  if(post.status!=="review")return;
+  $("approve").onclick=()=>{if(confirm("Confirmar a aprovação deste conteúdo?"))respond(true,null)};
+  $("changes").onclick=()=>{$("choice").hidden=true;$("changesBox").hidden=false;$("feedback").focus()};
+  $("cancelChanges").onclick=()=>{$("choice").hidden=false;$("changesBox").hidden=true;$("msg").textContent=""};
+  $("sendChanges").onclick=()=>{
+    const text=$("feedback").value.trim();
+    if(!text){$("msg").textContent="Descreva os ajustes antes de enviar.";$("feedback").focus();return}
+    respond(false,text);
+  };
+}
+
+async function respond(approve,feedback){
+  document.querySelectorAll("#root button").forEach(b=>b.disabled=true);
+  $("msg").textContent="Enviando…";
+  const{error}=await sb.rpc("respond_shared_post",{p_token:token,p_approve:approve,p_feedback:feedback});
+  if(error){
+    console.error(error);
+    $("msg").textContent=error.message||"Não consegui enviar. Tente de novo.";
+    document.querySelectorAll("#root button").forEach(b=>b.disabled=false);
+    return;
+  }
+  await load();
+}
+
+if(SUPABASE_URL.startsWith("COLE"))showError("Página ainda não configurada.");
+else load();
+</script>
+</body>
+</html>
